@@ -37,9 +37,11 @@ describe("shared accessibility shell", () => {
   it("keeps the public waitlist forms and FAQ semantically operable", () => {
     const waitlist = readFileSync(resolve(process.cwd(), "client/src/pages/WaitlistPage.tsx"), "utf8");
     expect(waitlist).toContain("<main>");
-    expect(waitlist).toContain('<label htmlFor={id} className="sr-only">Email address</label>');
-    expect(waitlist).toContain("aria-invalid={Boolean(error)}");
-    expect(waitlist).toContain('role="alert"');
+    const form = readFileSync(resolve(process.cwd(), "client/src/components/WaitlistForm.tsx"), "utf8");
+    expect(waitlist).toContain("<WaitlistForm />");
+    expect(form).toContain("label htmlFor=");
+    expect(form).toContain('role="alert"');
+    expect(form).toContain('role="status"');
     expect(waitlist).toContain("aria-expanded={open}");
     expect(waitlist).toContain("aria-controls={answerId}");
   });

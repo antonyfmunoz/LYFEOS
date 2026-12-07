@@ -3238,6 +3238,8 @@ export type InsertMissionView = z.infer<typeof insertMissionViewSchema>;
 export const waitlistEmails = pgTable("waitlist_emails", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
+  name: text("name"),
+  phone: text("phone"),
   referralSource: text("referral_source"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

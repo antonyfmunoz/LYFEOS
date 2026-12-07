@@ -266,6 +266,7 @@ app.use("/api/auth/check-display-name", createDistributedRateLimiter("auth.check
 app.use("/api/auth/sync-email-verified", createDistributedRateLimiter("auth.sync_email_verified", 5));
 app.use("/api/webhooks/clerk", createDistributedRateLimiter("webhook.clerk", 120, false));
 app.use("/api/public/forms", createDistributedRateLimiter("public.forms", 30, false));
+app.use("/api/waitlist", createDistributedRateLimiter("public.waitlist", 10, false));
 app.use("/api/profile/generate-affirmation", createRateLimiter("profile-affirmation", qualificationRequestLimit(5), 60 * 1000));
 app.use("/api/voice-command", createRateLimiter("voice-command", qualificationRequestLimit(20), 60 * 1000));
 app.use("/api/ai/orchestration-runs", createRateLimiter("ai-orchestration", qualificationRequestLimit(10), 60 * 1000, true));

@@ -2,6 +2,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 const dataCategories = [
   ["Account and contact information", "Email address, username, profile fields, and authentication-provider reference.", "Create and secure an account; provide the service."],
+  ["Waitlist information", "Name, email address, and phone number supplied through the waitlist form.", "Manage waitlist signups and email you about access."],
   ["Personal workspace content", "Goals, reflections, missions, documents, messages, planning records, and AI-context records you choose to store.", "Provide the private workspace and owner-requested features."],
   ["Health and fitness information", "Nutrition, workout, body, sleep, recovery, activity, and source-provenance records you enter or connect.", "Provide the Health features you request. See the separate Consumer Health Data Notice."],
   ["Financial information", "Manual balances, transactions, budgets, and financial goals.", "Provide the private finance features you request."],
