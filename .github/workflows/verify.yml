@@ -241,6 +241,8 @@ jobs:
           retention-days: 30
       - name: Rehearse logical backup and isolated restore
         shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           backup="$RUNNER_TEMP/lyfeos-ci-backup.dump"
           restored_url="postgresql://postgres:postgres@127.0.0.1:5432/lyfeos_restore_ci"
@@ -267,10 +269,11 @@ jobs:
           expected_migrations="$(grep -oE 'id: "[^"]+"' server/release-migrate.ts | sed -E 's/id: "([^"]+)"/\1/' | sort | paste -sd, -)"
           test -n "$expected_migrations"
           test "$source_migrations" = "$expected_migrations"
-          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file="$backup"
+          # The service image supplies dump and restore tools matching its server major.
+          docker exec "$POSTGRES_CONTAINER" pg_dump -U postgres -d lyfeos_messages_ci --format=custom --no-owner --no-acl >"$backup"
           test -s "$backup"
           psql "postgresql://postgres:postgres@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lyfeos_restore_ci' >/dev/null
-          pg_restore --dbname="$restored_url" --no-owner --no-acl --exit-on-error "$backup"
+          docker exec -i "$POSTGRES_CONTAINER" pg_restore -U postgres -d lyfeos_restore_ci --no-owner --no-acl --exit-on-error <"$backup"
           test "$(schema_fingerprint "$restored_url")" = "$source_fingerprint"
           test "$(psql "$restored_url" -At -v ON_ERROR_STOP=1 -c 'SELECT string_agg(id, '"'"','"'"' ORDER BY id) FROM lyfeos_schema_migrations')" = "$source_migrations"
           test "$(psql "$restored_url" -At -v ON_ERROR_STOP=1 -c 'SELECT string_agg(id, '"'"','"'"' ORDER BY id) FROM lyfeos_schema_migrations')" = "$expected_migrations"
