@@ -11,6 +11,7 @@ import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import ConsumerPrivacyNoticePage from "./pages/ConsumerPrivacyNoticePage";
 import ConsumerHealthDataNoticePage from "./pages/ConsumerHealthDataNoticePage";
 import PrivacyChoicesPage from "./pages/PrivacyChoicesPage";
+import WaitlistPage from "./pages/WaitlistPage";
 
 const AppBootstrap = lazy(() => import("./AppBootstrap"));
 const CLERK_JS_VERSION = "5.127.2";
@@ -74,6 +75,7 @@ function ConsentGatedApplication() {
     if (publicPath === "/health-privacy") return <><ConsumerHealthDataNoticePage /><CookieConsentBanner /></>;
     if (publicPath === "/privacy-choices") return <PrivacyChoicesPage />;
     if (publicPath === "/terms") return <><TrustDisclosurePage /><CookieConsentBanner /></>;
+    if (publicPath === "/waitlist") return <><WaitlistPage /><CookieConsentBanner /></>;
     return <LandingPage />;
   }
   return <Suspense fallback={<div className="min-h-screen bg-background" aria-label="Loading LyfeOS" />}><AppBootstrap clerkJSVersion={CLERK_JS_VERSION} /></Suspense>;

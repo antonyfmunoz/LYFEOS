@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link } from "wouter";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { WaitlistForm } from "@/components/WaitlistForm";
 import {
-  Check,
   ChevronDown,
   ChevronUp,
   ArrowRight,
@@ -20,7 +19,7 @@ import {
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
   { label: "How It Works", href: "#how-it-works" },
-  { label: "Access", href: "#pricing" },
+  { label: "Waitlist", href: "#waitlist" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -93,33 +92,6 @@ const STEPS = [
   },
 ];
 
-const TESTIMONIALS = [
-  {
-    quote: "Your profile should create a concrete starting point, not disappear into a questionnaire.",
-    name: "Product principle",
-    title: "Onboarding to execution",
-  },
-  {
-    quote: "Progress should be reviewable through completed missions and reflections, not inferred from an opaque score.",
-    name: "Product principle",
-    title: "Evidence over automation",
-  },
-  {
-    quote: "The user owns the data, can export it, and can decide what the AI retains.",
-    name: "Product principle",
-    title: "User control",
-  },
-];
-
-const FEATURES_LIST = [
-  "Complete the 8-mission onboarding flow",
-  "Personal transformation thread and starter missions",
-  "Dashboard, missions, and daily reflections",
-  "Your named AI companion",
-  "Portable data export and AI memory controls",
-  "Responsive web app access",
-];
-
 const FAQ_ITEMS = [
   {
     q: "How is LYFEOS different from Notion?",
@@ -142,8 +114,8 @@ const FAQ_ITEMS = [
     a: "The public MVP is a responsive web app. Native mobile applications are not part of this release.",
   },
   {
-    q: "Is billing enabled?",
-    a: "No. This public-MVP release does not process payments or subscriptions.",
+    q: "How do I get access?",
+    a: "Join the waitlist to hear by email when access opens."
   },
   {
     q: "How does the AI use my information?",
@@ -162,7 +134,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
     <div className="border border-border/50 rounded-lg overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-card/50 transition-colors"
+        className="w-full flex items-center md:justify-center gap-4 px-5 py-4 text-left hover:bg-card/50 transition-colors"
       >
         <span className="font-medium text-foreground text-sm sm:text-base">{q}</span>
         {open ? (
@@ -215,13 +187,12 @@ function Placeholder({ label }: { label: string }) {
   );
 }
 
+const waitlistLinkClass = "inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90";
+
 export default function LandingPage() {
   usePageTitle("Home");
-  const isAuthenticated = false;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const ctaHref = isAuthenticated ? "/dashboard" : "/register";
-  const ctaLabel = isAuthenticated ? "Go to Dashboard" : "Start Your 7-Day Free Trial";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -251,23 +222,6 @@ export default function LandingPage() {
               ))}
             </nav>
 
-            <div className="flex items-center z-10">
-              {isAuthenticated ? (
-                <Link
-                  href="/dashboard"
-                  className="text-sm font-medium px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                >
-                  Dashboard
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="text-sm font-medium px-4 py-2 rounded-lg border border-border hover:bg-card transition-colors"
-                >
-                  Login
-                </Link>
-              )}
-            </div>
           </div>
 
           <div className="text-center mt-3">
@@ -311,18 +265,10 @@ export default function LandingPage() {
             <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
               Define your ideal self and life in under 90 minutes. Unlock the one system you need to run your entire personal life.
             </p>
-            <div className="flex flex-col items-center lg:items-start gap-4">
-              <Link
-                href={ctaHref}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
-              >
-                {ctaLabel}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <p className="text-xs text-muted-foreground/70">
-                No credit card required &bull; Cancel anytime
-              </p>
-            </div>
+            <a href="#waitlist" className={waitlistLinkClass}>
+              Join the waitlist
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="hidden lg:flex lg:col-span-2 justify-center items-center">
@@ -426,100 +372,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── TESTIMONIALS ─── */}
-      <section className="max-w-6xl mx-auto px-4 py-16 sm:py-20">
-        <h2 className="font-orbitron text-2xl sm:text-3xl font-bold text-center mb-14">
-          What Early Users <span className="text-primary">Say</span>
-        </h2>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t) => (
-            <div
-              key={t.name}
-              className="glassmorphic rounded-xl p-6 space-y-4 flex flex-col"
-            >
-              <p className="text-sm text-muted-foreground leading-relaxed flex-1 italic">
-                "{t.quote}"
+      <section id="waitlist" aria-labelledby="waitlist-heading" className="scroll-mt-6">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+            <div className="space-y-3">
+              <h2 id="waitlist-heading" className="font-orbitron text-2xl font-bold sm:text-3xl">
+                Join the LYFEOS waitlist
+              </h2>
+              <p className="max-w-md leading-relaxed text-muted-foreground">
+                Sign up to hear when access opens.
               </p>
-              <div>
-                <p className="text-sm font-semibold text-foreground">{t.name}</p>
-                <p className="text-xs text-muted-foreground">{t.title}</p>
-              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── PRICING ─── */}
-      <section id="pricing">
-        <div className="max-w-4xl mx-auto px-4 py-16 sm:py-20">
-          <h2 className="font-orbitron text-2xl sm:text-3xl font-bold text-center mb-2">
-            Public MVP <span className="text-primary">Access</span>
-          </h2>
-          <p className="text-center text-muted-foreground mb-12 text-sm">
-            Core functionality is available during the public-MVP period. Billing is not enabled.
-          </p>
-
-          <div className="grid sm:grid-cols-2 gap-6">
-            {/* Monthly */}
-            <div className="rounded-xl border border-border/50 bg-card/40 p-6 space-y-5">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">Public MVP</p>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-foreground">$0</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">No payment or subscription required</p>
-              </div>
-              <ul className="space-y-2.5">
-                {FEATURES_LIST.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={ctaHref}
-                className="block w-full text-center py-3 rounded-lg border border-primary/40 text-primary font-medium text-sm hover:bg-primary/10 transition-colors"
-              >
-                {ctaLabel}
-              </Link>
-              <p className="text-center text-xs text-muted-foreground/60">No credit card required</p>
-            </div>
-
-            {/* What is intentionally included */}
-            <div className="rounded-xl border-2 border-primary/50 bg-card/40 p-6 space-y-5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
-                Current scope
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">Built for a complete first loop</p>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-foreground">One focus</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Onboarding, execution, reflection, review, and user control.</p>
-              </div>
-              <ul className="space-y-2.5">
-                {FEATURES_LIST.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-foreground">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={ctaHref}
-                className="block w-full text-center py-3 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors"
-              >
-                {ctaLabel}
-              </Link>
-              <p className="text-center text-xs text-muted-foreground/60">No credit card required</p>
-            </div>
+            <WaitlistForm />
           </div>
-
-          <p className="text-center text-xs text-muted-foreground mt-6">
-            Payment, subscription management, and native mobile apps are deliberately outside this MVP release.
-          </p>
         </div>
       </section>
 
@@ -544,14 +409,10 @@ export default function LandingPage() {
           <p className="text-muted-foreground max-w-lg mx-auto">
             Build your system, activate one focus, and see the evidence it creates.
           </p>
-          <Link
-            href={ctaHref}
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
-          >
-            {ctaLabel}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <p className="text-xs text-muted-foreground/60">No credit card required</p>
+          <a href="#waitlist" className={waitlistLinkClass}>
+            Join the waitlist
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </section>
       </main>
@@ -564,9 +425,6 @@ export default function LandingPage() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                 Links
               </p>
-              <Link href="/login" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Login
-              </Link>
               <a href="/privacy" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy notice</a>
               <a href="/health-privacy" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Consumer health data notice</a>
               <a href="/privacy-choices" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Your privacy choices</a>

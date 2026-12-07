@@ -3847,6 +3847,14 @@ const migrations = [
       $spirit_compat$;
     `,
   },
+  {
+    id: "0168_waitlist_contact_details",
+    sql: `
+      ALTER TABLE "waitlist_emails"
+        ADD COLUMN IF NOT EXISTS "name" text,
+        ADD COLUMN IF NOT EXISTS "phone" text;
+    `,
+  },
 ];
 
 async function run(): Promise<void> {

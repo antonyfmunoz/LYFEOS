@@ -275,7 +275,7 @@ export interface IStorage {
   getAllEnabledSmartReminders(): Promise<SmartReminder[]>;
   initDefaultReminders(userId: number): Promise<SmartReminder[]>;
 
-  addWaitlistEmail(email: string, referralSource?: string): Promise<WaitlistEmail>;
+  addWaitlistEmail(entry: { email: string; name: string; phone: string; referralSource?: string }): Promise<void>;
   getWaitlistEmail(email: string): Promise<WaitlistEmail | undefined>;
 
   getMissionViews(userId: number): Promise<MissionView[]>;
@@ -2109,15 +2109,19 @@ export class DatabaseStorage implements IStorage {
     return this.getSmartReminders(userId);
   }
 
-  async addWaitlistEmail(email: string, referralSource?: string): Promise<WaitlistEmail> {
-    const [entry] = await db.insert(waitlistEmails).values({
+  async addWaitlistEmail({ email, name, phone, referralSource }: { email: string; name: string; phone: string; referralSource?: string }): Promise<void> {
+    await db.insert(waitlistEmails).values({
       email: email.toLowerCase().trim(),
+      name,
+      phone,
       referralSource: referralSource || null,
     }).onConflictDoUpdate({
       target: waitlistEmails.email,
-      set: { referralSource: referralSource || null },
-    }).returning();
-    return entry;
+      set: { name, phone },
+      // A legacy email-only record can be completed once. Public repeats
+      // cannot change an existing contact's details.
+      setWhere: and(isNull(waitlistEmails.name), isNull(waitlistEmails.phone)),
+    });
   }
 
   async getWaitlistEmail(email: string): Promise<WaitlistEmail | undefined> {

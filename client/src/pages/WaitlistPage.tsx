@@ -1,20 +1,16 @@
 import { useId, useState } from "react";
-import { useLocation } from "wouter";
+import { WaitlistForm } from "@/components/WaitlistForm";
 import {
   ChevronDown,
   ChevronUp,
-  ArrowRight,
   Shuffle,
   Frown,
   BrainCircuit,
   Target,
   BarChart3,
   Bot,
-  Mail,
-  Loader2,
   Sparkles,
 } from "lucide-react";
-import { apiRequest } from "../lib/queryClient";
 
 const PROBLEM_CARDS = [
   {
@@ -171,93 +167,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   );
 }
 
-function WaitlistForm({
-  id,
-  email,
-  setEmail,
-  error,
-  isSubmitting,
-  onSubmit,
-}: {
-  id: string;
-  email: string;
-  setEmail: (v: string) => void;
-  error: string;
-  isSubmitting: boolean;
-  onSubmit: (e: React.FormEvent) => void;
-}) {
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto lg:mx-0">
-      <div className="relative flex-1 w-full">
-        <label htmlFor={id} className="sr-only">Email address</label>
-        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/50" />
-        <input
-          id={id}
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Enter your email"
-          className="w-full pl-11 pr-4 py-3 rounded-lg border border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
-          disabled={isSubmitting}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-        />
-      </div>
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary/10 text-primary font-semibold hover:bg-primary/20 border border-primary transition-colors disabled:opacity-50 shrink-0 w-full sm:w-auto justify-center"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Joining...
-          </>
-        ) : (
-          <>
-            Join the Waitlist
-            <ArrowRight className="w-4 h-4" />
-          </>
-        )}
-      </button>
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-red-400 w-full text-center sm:text-left">{error}</p>
-      )}
-      <p className="w-full text-center text-xs leading-5 text-muted-foreground sm:text-left">By joining, you acknowledge the <a href="/privacy" className="text-primary underline">Privacy Notice</a>.</p>
-    </form>
-  );
-}
-
 export default function WaitlistPage() {
-  const [, navigate] = useLocation();
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    if (!email || !email.includes("@")) {
-      setError("Please enter a valid email address");
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      await apiRequest("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      navigate("/waitlist/thank-you");
-    } catch (err: any) {
-      setError(err.message || "Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ─── BRANDING ─── */}
@@ -280,18 +190,8 @@ export default function WaitlistPage() {
             <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
               Define your ideal self and life in under 90 minutes. Unlock the one system you need to run your entire personal life.
             </p>
-            <div className="flex flex-col items-center lg:items-start gap-4">
-              <WaitlistForm
-                id="waitlist-email-hero"
-                email={email}
-                setEmail={setEmail}
-                error={error}
-                isSubmitting={isSubmitting}
-                onSubmit={handleSubmit}
-              />
-              <p className="text-xs text-muted-foreground/70">
-                Join the waitlist &bull; Be first to get access
-              </p>
+            <div id="waitlist-signup" className="flex scroll-mt-6 flex-col items-center lg:items-start">
+              <WaitlistForm />
             </div>
           </div>
 
@@ -414,19 +314,11 @@ export default function WaitlistPage() {
             Ready to Stop Being Scattered?
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            Be the first to know when LYFEOS launches. Join the waitlist today.
+            Sign up to hear when access opens.
           </p>
-          <div className="flex justify-center">
-            <WaitlistForm
-              id="waitlist-email-footer"
-              email={email}
-              setEmail={setEmail}
-              error={error}
-              isSubmitting={isSubmitting}
-              onSubmit={handleSubmit}
-            />
-          </div>
-          <p className="text-xs text-muted-foreground/60">No spam, ever. We respect your privacy.</p>
+          <a href="#waitlist-signup" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+            Join the waitlist
+          </a>
         </div>
       </section>
       </main>
