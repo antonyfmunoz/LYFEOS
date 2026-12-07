@@ -43,14 +43,22 @@ export function registerSpiritLogRoutes(app: Express): void {
     privateNoStore(res);
     const parsed = createEntrySchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Invalid Spirit Log entry.", details: parsed.error.flatten() });
-    const [entry] = await db.insert(spiritEntries).values({
-      userId: req.session.userId!,
-      ...parsed.data,
-      scripture: parsed.data.scripture || null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    }).returning();
-    return res.status(201).json(entry);
+    try {
+      const [entry] = await db.insert(spiritEntries).values({
+        userId: req.session.userId!,
+        ...parsed.data,
+        scripture: parsed.data.scripture || null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }).returning();
+      return res.status(201).json(entry);
+    } catch (error) {
+      // Database errors can contain the private entry in their SQL parameters.
+      const cause = error instanceof Error ? error.cause ?? error : error;
+      const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+      console.error("Spirit Log insert failed", typeof code === "string" && /^[0-9A-Z]{5}$/.test(code) ? code : "unknown");
+      return res.status(500).json({ error: "Could not save this Spirit Log entry. Please try again." });
+    }
   });
 
   app.patch("/api/spirit-entries/:id", isAuthenticated, async (req: Request, res: Response) => {
