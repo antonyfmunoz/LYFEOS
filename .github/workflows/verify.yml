@@ -155,6 +155,9 @@ jobs:
             npx vitest run --no-file-parallelism tests/db-umh-federation-conformance.test.ts tests/db-cross-product-consent-lifecycle.test.ts tests/db-integration-action-governance.test.ts || test_status=$?
           fi
           if [ "$test_status" -eq 0 ]; then
+            npx vitest run tests/api-spirit-log.test.ts || test_status=$?
+          fi
+          if [ "$test_status" -eq 0 ]; then
             npm run acceptance:automation-recovery || test_status=$?
           fi
           if [ "$test_status" -eq 0 ]; then

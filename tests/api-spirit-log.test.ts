@@ -1,4 +1,5 @@
 import pg from "pg";
+import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const BASE_URL = process.env.LYFEOS_TEST_API_URL;
@@ -50,5 +51,50 @@ describeApi("Spirit Log authenticated contract", () => {
     expect((await request("DELETE", "/api/account", { confirmation: "DELETE MY ACCOUNT" }, ownerCookie)).status).toBe(200); ownerCookie = "";
     const remaining = await pool.query("SELECT count(*)::integer AS count FROM spirit_entries WHERE user_id = $1", [ownerId]);
     expect(remaining.rows[0].count).toBe(0);
+  });
+
+  it("saves original and newer entry formats against an upgraded table", async () => {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(`
+        ALTER TABLE spirit_entries
+          ADD COLUMN IF NOT EXISTS occurred_at timestamp,
+          ADD COLUMN IF NOT EXISTS entry_type text,
+          ADD COLUMN IF NOT EXISTS source_reference text;
+        UPDATE spirit_entries SET occurred_at = entry_date, entry_type = kind WHERE occurred_at IS NULL;
+        ALTER TABLE spirit_entries ALTER COLUMN occurred_at SET NOT NULL;
+        ALTER TABLE spirit_entries ALTER COLUMN entry_type SET NOT NULL;
+      `);
+      const migration = readFileSync(new URL("../migrations/0167_spirit_log_cross_version_writes.sql", import.meta.url), "utf8");
+      await client.query(migration);
+      await client.query(migration);
+
+      // A temporary owner within the rolled-back transaction supplies the FK.
+      const { rows: [owner] } = await client.query(
+        "INSERT INTO users (email, display_name) VALUES ($1, $2) RETURNING id",
+        [`spirit_upgrade_${stamp}@example.com`, `spirit_upgrade_${stamp}`],
+      );
+      const { rows: [original] } = await client.query(`
+        INSERT INTO spirit_entries (user_id, entry_date, kind, title, scripture, content)
+        VALUES ($1, '2026-09-16', 'sermon', 'Sermon', 'John 15', 'Synthetic notes')
+        RETURNING id, occurred_at::date::text AS date, kind, entry_type, source_reference
+      `, [owner.id]);
+      expect(original).toMatchObject({ date: "2026-09-16", kind: "sermon", entry_type: "reflection", source_reference: "John 15" });
+      const { rows: [updated] } = await client.query(`
+        UPDATE spirit_entries SET entry_date = '2026-09-17', kind = 'prayer', scripture = NULL
+        WHERE id = $1 RETURNING occurred_at::date::text AS date, entry_type, source_reference
+      `, [original.id]);
+      expect(updated).toEqual({ date: "2026-09-17", entry_type: "prayer", source_reference: null });
+      const { rows: [newer] } = await client.query(`
+        INSERT INTO spirit_entries (user_id, occurred_at, entry_type, title, source_reference, content)
+        VALUES ($1, '2026-09-18 15:30:00', 'bible_study', 'Study', 'John 15', 'Synthetic notes')
+        RETURNING entry_date::text AS date, kind, scripture
+      `, [owner.id]);
+      expect(newer).toEqual({ date: "2026-09-18", kind: "bible_study", scripture: "John 15" });
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
   });
 });
